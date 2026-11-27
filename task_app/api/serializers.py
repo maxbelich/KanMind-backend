@@ -2,7 +2,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
 
 from board_app.models import Board
-from task_app.models import Task
+from task_app.models import Task, Comment
 from user_auth_app.models import User
 from user_auth_app.api.serializers import UserShortSerializer
 
@@ -71,3 +71,16 @@ class BoardTaskSerializer(serializers.ModelSerializer):
 
     def get_comments_count(self, task):
         return 0
+
+
+class CommentSerializer(serializers.ModelSerializer):
+    author = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Comment
+        fields = ['id', 'created_at', 'author', 'content']
+
+    def get_author(self, comment):
+        if comment.author is None:
+            return 'Deleted user'
+        return comment.author.fullname
