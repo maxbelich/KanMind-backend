@@ -25,6 +25,8 @@ load_dotenv(BASE_DIR / '.env')
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv('SECRET_KEY')
+GUEST_EMAIL = os.getenv('GUEST_EMAIL')
+GUEST_PASSWORD = os.getenv('GUEST_PASSWORD')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True

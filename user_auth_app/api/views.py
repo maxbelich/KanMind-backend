@@ -5,9 +5,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import validate_email
+from django.conf import settings
 
 from .serializers import RegistrationSerializer, LoginSerializer, UserShortSerializer
 from user_auth_app.models import User
+from user_auth_app.guest import reset_guest_data
 
 
 def build_auth_data(user):
@@ -38,6 +40,8 @@ class LoginView(APIView):
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.validated_data['user']
+        if user.email == settings.GUEST_EMAIL:
+            reset_guest_data()
         return Response(build_auth_data(user), status=status.HTTP_200_OK)
 
 class EmailCheckView(APIView):
