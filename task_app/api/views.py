@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404
 
 from .serializers import TaskSerializer, TaskUpdateSerializer, CommentSerializer
 from task_app.models import Task, Comment
-from .permissions import IsTaskMember
+from .permissions import IsTaskMember, IsCommentAuthor
 
 
 class TaskCreateView(generics.CreateAPIView):
@@ -60,3 +60,10 @@ class CommentListCreateView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(task=self.get_task(), author=self.request.user)
+
+
+class CommentDetailView(generics.DestroyAPIView):
+    permission_classes = [IsAuthenticated, IsCommentAuthor]
+
+    def get_queryset(self):
+        return Comment.objects.filter(task_id=self.kwargs['task_id'])
