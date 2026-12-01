@@ -46,11 +46,17 @@ class TaskReviewingView(generics.ListAPIView):
                                    Q(board__members=user))).distinct()
 
 
-class CommentListView(generics.ListAPIView):
+class CommentListCreateView(generics.ListCreateAPIView):
     serializer_class = CommentSerializer
     permission_classes = [IsAuthenticated, IsTaskMember]
 
-    def get_queryset(self):
+    def get_task(self):
         task = get_object_or_404(Task, pk=self.kwargs['task_id'])
         self.check_object_permissions(self.request, task)
-        return task.task_comments.all()
+        return task
+
+    def get_queryset(self):
+        return self.get_task().task_comments.all()
+
+    def perform_create(self, serializer):
+        serializer.save(task=self.get_task(), author=self.request.user)
