@@ -2,7 +2,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
 
 from board_app.models import Board
-from task_app.models import Task
+from task_app.models import Task, Comment
 from user_auth_app.models import User
 from user_auth_app.api.serializers import UserShortSerializer
 
@@ -15,7 +15,12 @@ def is_board_member(board, user):
     return False
 
 
-class TaskSerializer(serializers.ModelSerializer):
+class CommentsCountMixin:
+    def get_comments_count(self, task):
+        return task.task_comments.count()
+
+
+class TaskSerializer(CommentsCountMixin, serializers.ModelSerializer):
     assignee_id = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all(), required=False,
         source='assignee', write_only=True, allow_null=True)
@@ -50,15 +55,12 @@ class TaskSerializer(serializers.ModelSerializer):
                 attrs[name] = None
         return attrs
 
-    def get_comments_count(self, task):
-        return 0
-
 
 class TaskUpdateSerializer(TaskSerializer):
     board = serializers.PrimaryKeyRelatedField(read_only=True)
 
 
-class BoardTaskSerializer(serializers.ModelSerializer):
+class BoardTaskSerializer(CommentsCountMixin, serializers.ModelSerializer):
     assignee = UserShortSerializer(read_only=True)
     reviewer = UserShortSerializer(read_only=True)
     comments_count = serializers.SerializerMethodField()
@@ -69,5 +71,15 @@ class BoardTaskSerializer(serializers.ModelSerializer):
                   'priority', 'assignee', 'reviewer', 'due_date',
                   'comments_count']
 
-    def get_comments_count(self, task):
-        return 0
+
+class CommentSerializer(serializers.ModelSerializer):
+    author = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Comment
+        fields = ['id', 'created_at', 'author', 'content']
+
+    def get_author(self, comment):
+        if comment.author is None:
+            return 'Deleted user'
+        return comment.author.fullname

@@ -1,10 +1,11 @@
 from django.db.models import Q
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
+from django.shortcuts import get_object_or_404
 
-from .serializers import TaskSerializer, TaskUpdateSerializer
-from task_app.models import Task
-from .permissions import IsTaskMember
+from .serializers import TaskSerializer, TaskUpdateSerializer, CommentSerializer
+from task_app.models import Task, Comment
+from .permissions import IsTaskMember, IsCommentAuthor
 
 
 class TaskCreateView(generics.CreateAPIView):
@@ -43,3 +44,26 @@ class TaskReviewingView(generics.ListAPIView):
         return Task.objects.filter(Q(reviewer=user) &
                                   (Q(board__owner=user) |
                                    Q(board__members=user))).distinct()
+
+
+class CommentListCreateView(generics.ListCreateAPIView):
+    serializer_class = CommentSerializer
+    permission_classes = [IsAuthenticated, IsTaskMember]
+
+    def get_task(self):
+        task = get_object_or_404(Task, pk=self.kwargs['task_id'])
+        self.check_object_permissions(self.request, task)
+        return task
+
+    def get_queryset(self):
+        return self.get_task().task_comments.all()
+
+    def perform_create(self, serializer):
+        serializer.save(task=self.get_task(), author=self.request.user)
+
+
+class CommentDetailView(generics.DestroyAPIView):
+    permission_classes = [IsAuthenticated, IsCommentAuthor]
+
+    def get_queryset(self):
+        return Comment.objects.filter(task_id=self.kwargs['task_id'])
