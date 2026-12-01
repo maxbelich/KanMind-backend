@@ -15,7 +15,12 @@ def is_board_member(board, user):
     return False
 
 
-class TaskSerializer(serializers.ModelSerializer):
+class CommentsCountMixin:
+    def get_comments_count(self, task):
+        return task.task_comments.count()
+
+
+class TaskSerializer(CommentsCountMixin, serializers.ModelSerializer):
     assignee_id = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all(), required=False,
         source='assignee', write_only=True, allow_null=True)
@@ -50,15 +55,12 @@ class TaskSerializer(serializers.ModelSerializer):
                 attrs[name] = None
         return attrs
 
-    def get_comments_count(self, task):
-        return 0
-
 
 class TaskUpdateSerializer(TaskSerializer):
     board = serializers.PrimaryKeyRelatedField(read_only=True)
 
 
-class BoardTaskSerializer(serializers.ModelSerializer):
+class BoardTaskSerializer(CommentsCountMixin, serializers.ModelSerializer):
     assignee = UserShortSerializer(read_only=True)
     reviewer = UserShortSerializer(read_only=True)
     comments_count = serializers.SerializerMethodField()
@@ -68,9 +70,6 @@ class BoardTaskSerializer(serializers.ModelSerializer):
         fields = ['id', 'title', 'description', 'status',
                   'priority', 'assignee', 'reviewer', 'due_date',
                   'comments_count']
-
-    def get_comments_count(self, task):
-        return 0
 
 
 class CommentSerializer(serializers.ModelSerializer):
