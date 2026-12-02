@@ -6,17 +6,27 @@ Kanmind Backend is a REST API for a Kanban-style task board, built with Django a
 
 **Prerequisites:** Python 3.12 or newer and pip.
 
-1. Clone the repository and change into the project folder.
-2. Create and activate a virtual environment:
+1. Clone the repository and change into the project folder:
     ```bash
-    python -m venv .venv
-    # macOS / Linux
-    source .venv/bin/activate
-    # Windows (cmd)
-    .venv\Scripts\activate
-    # Windows (PowerShell)
-    .venv\Scripts\Activate.ps1
+    git clone git@github.com:maxbelich/KanMind-backend.git
+    cd KanMind-backend
     ```
+2. Create and activate a virtual environment. Use the block for your system:
+
+    **macOS / Linux**
+
+    ```bash
+    python3 -m venv .venv
+    source .venv/bin/activate
+    ```
+
+    **Windows (cmd)**
+
+    ```bat
+    python -m venv .venv
+    .venv\Scripts\activate
+    ```
+
 3. Install the dependencies:
     ```bash
     pip install -r requirements.txt
@@ -38,7 +48,7 @@ Kanmind Backend is a REST API for a Kanban-style task board, built with Django a
     python manage.py runserver
     ```
 
-The API is now available at `http://127.0.0.1:8000/api/`.
+The API is now available at [http://127.0.0.1:8000/api/](http://127.0.0.1:8000/api/).
 
 ## Usage
 
