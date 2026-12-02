@@ -3,13 +3,16 @@ from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 from django.shortcuts import get_object_or_404
 
-from .serializers import TaskSerializer, TaskUpdateSerializer, CommentSerializer
+from .serializers import TaskSerializer, TaskUpdateSerializer,\
+      CommentSerializer
 from task_app.models import Task, Comment
-from .permissions import IsTaskMember, IsCommentAuthor
+from .permissions import IsTaskMember, IsCommentAuthor,\
+      IsBoardMemberOnCreate
 
 
 class TaskCreateView(generics.CreateAPIView):
     serializer_class = TaskSerializer
+    permission_classes = [IsAuthenticated, IsBoardMemberOnCreate]
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
@@ -57,6 +60,10 @@ class CommentListCreateView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         return self.get_task().task_comments.all()
+
+    def create(self, request, *args, **kwargs):
+        self.get_task()
+        return super().create(request, *args, **kwargs)
 
     def perform_create(self, serializer):
         serializer.save(task=self.get_task(), author=self.request.user)
