@@ -54,22 +54,27 @@ class LoginView(APIView):
         return Response(build_auth_data(user), status=status.HTTP_200_OK)
 
 
+def get_email_error(email):
+    """Return an error message for a missing or invalid e-mail, else None."""
+    if not email:
+        return 'This query parameter is required.'
+    try:
+        validate_email(email)
+    except DjangoValidationError:
+        return 'Enter a valid email address.'
+    return None
+
+
 class EmailCheckView(APIView):
     """Check whether a user with the given e-mail exists."""
 
     def get(self, request):
         """Return short user data, or 400/404 for a bad or unknown e-mail."""
         email = request.query_params.get('email')
-        if not email:
+        error = get_email_error(email)
+        if error:
             return Response(
-                {'email': 'This query parameter is required.'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        try:
-            validate_email(email)
-        except DjangoValidationError:
-            return Response(
-                {'email': 'Enter a valid email address.'},
+                {'email': error},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         user = User.objects.filter(email__iexact=email).first()

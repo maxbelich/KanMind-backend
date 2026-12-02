@@ -17,6 +17,16 @@ def is_board_member(board, user):
     return False
 
 
+def check_people_in_board(board, attrs):
+    """Raise a 400 if assignee or reviewer is not a board member."""
+    for name in ('assignee', 'reviewer'):
+        person = attrs.get(name)
+        if person is not None and not is_board_member(board, person):
+            raise serializers.ValidationError(
+                {f'{name}_id': 'Must be a member of the board. '
+                               'Ask the Owner to add you.'})
+
+
 class CommentsCountMixin:
     """Adds the comment counter used by several task serializers."""
 
@@ -57,12 +67,7 @@ class TaskSerializer(CommentsCountMixin, serializers.ModelSerializer):
         if not is_board_member(board, user):
             raise PermissionDenied("You're not a member of this board. "
                                    "Ask the Owner to assign you.")
-        for name in ('assignee', 'reviewer'):
-            person = attrs.get(name)
-            if person is not None and not is_board_member(board, person):
-                raise serializers.ValidationError(
-                    {f'{name}_id': 'Must be a member of the board. '
-                                   'Ask the Owner to add you.'})
+        check_people_in_board(board, attrs)
         return attrs
 
 
