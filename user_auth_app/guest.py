@@ -46,8 +46,12 @@ def reset_guest_data():
     with transaction.atomic():
         Board.objects.filter(owner=guest).delete()
         for board_data in BOARDS:
-            board = Board.objects.create(title=board_data['title'], owner=guest)
-            board.members.set([users[email] for email in board_data['members']])
+            board = Board.objects.create(
+                title=board_data['title'], owner=guest,
+            )
+            board.members.set(
+                [users[email] for email in board_data['members']]
+            )
             for task_data in board_data['tasks']:
                 task = Task.objects.create(
                     board=board,

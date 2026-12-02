@@ -1,8 +1,11 @@
+"""Database models for boards."""
 from django.conf import settings
 from django.db import models
 
 
 class Board(models.Model):
+    """A board with one owner and any number of members."""
+
     title = models.CharField(max_length=255)
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -16,4 +19,5 @@ class Board(models.Model):
     )
 
     def __str__(self):
+        """Return the board title."""
         return self.title

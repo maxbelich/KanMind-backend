@@ -1,9 +1,15 @@
+"""Custom user model that logs in with the e-mail address."""
 from django.db import models
-from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
+from django.contrib.auth.models import (
+    AbstractBaseUser, BaseUserManager, PermissionsMixin,
+)
 
 
 class UserManager(BaseUserManager):
+    """Create normal users and superusers by e-mail address."""
+
     def create_user(self, email, fullname, password=None):
+        """Create and save a user, raise ValueError without an e-mail."""
         if not email:
             raise ValueError("Email is required")
         user = self.model(
@@ -15,6 +21,7 @@ class UserManager(BaseUserManager):
         return user
 
     def create_superuser(self, email, fullname, password=None):
+        """Create and save a user with staff and superuser rights."""
         user = self.create_user(email, fullname, password)
         user.is_staff = True
         user.is_superuser = True
@@ -22,6 +29,8 @@ class UserManager(BaseUserManager):
         return user
 
 class User(AbstractBaseUser, PermissionsMixin):
+    """User identified by a unique e-mail address and a full name."""
+
     objects = UserManager()
     fullname = models.CharField(max_length=50)
     email = models.EmailField(max_length=255, unique=True)

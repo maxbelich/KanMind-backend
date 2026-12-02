@@ -1,3 +1,4 @@
+"""URL routes of the board API."""
 from django.urls import path
 
 from .views import BoardListCreateView, BoardDetailView

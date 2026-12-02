@@ -1,3 +1,4 @@
+"""Serializers for tasks and comments."""
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
 
@@ -8,6 +9,7 @@ from user_auth_app.api.serializers import UserShortSerializer
 
 
 def is_board_member(board, user):
+    """Return True if the user is the owner or a member of the board."""
     if board.owner == user:
         return True
     if board.members.filter(pk=user.pk).exists():
@@ -16,11 +18,16 @@ def is_board_member(board, user):
 
 
 class CommentsCountMixin:
+    """Adds the comment counter used by several task serializers."""
+
     def get_comments_count(self, task):
+        """Return the number of comments on the task."""
         return task.task_comments.count()
 
 
 class TaskSerializer(CommentsCountMixin, serializers.ModelSerializer):
+    """Create and show tasks, checking board membership of all people."""
+
     assignee_id = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all(), required=False,
         source='assignee', write_only=True, allow_null=True)
@@ -41,6 +48,7 @@ class TaskSerializer(CommentsCountMixin, serializers.ModelSerializer):
         ]
 
     def validate(self, attrs):
+        """Require board membership of the user, assignee and reviewer."""
         if self.instance:
             board = self.instance.board
         else:
@@ -54,11 +62,13 @@ class TaskSerializer(CommentsCountMixin, serializers.ModelSerializer):
             if person is not None and not is_board_member(board, person):
                 raise serializers.ValidationError(
                     {f'{name}_id': 'Must be a member of the board. '
-                    'Ask the Owner to add you.'})
+                                   'Ask the Owner to add you.'})
         return attrs
 
 
 class TaskUpdateSerializer(TaskSerializer):
+    """Update a task, the board of an existing task cannot change."""
+
     class Meta(TaskSerializer.Meta):
         fields = [
             'id', 'title', 'description', 'status', 'priority',
@@ -67,6 +77,7 @@ class TaskUpdateSerializer(TaskSerializer):
         ]
 
     def validate(self, attrs):
+        """Run the base checks and reject a board change."""
         attrs = super().validate(attrs)
         if 'board' in self.initial_data:
             raise serializers.ValidationError(
@@ -75,6 +86,8 @@ class TaskUpdateSerializer(TaskSerializer):
 
 
 class BoardTaskSerializer(CommentsCountMixin, serializers.ModelSerializer):
+    """Show a task inside the detail view of a board."""
+
     assignee = UserShortSerializer(read_only=True)
     reviewer = UserShortSerializer(read_only=True)
     comments_count = serializers.SerializerMethodField()
@@ -87,6 +100,8 @@ class BoardTaskSerializer(CommentsCountMixin, serializers.ModelSerializer):
 
 
 class CommentSerializer(serializers.ModelSerializer):
+    """Show and create comments, the author is shown by full name."""
+
     author = serializers.SerializerMethodField()
 
     class Meta:
@@ -94,6 +109,7 @@ class CommentSerializer(serializers.ModelSerializer):
         fields = ['id', 'created_at', 'author', 'content']
 
     def get_author(self, comment):
+        """Return the author's full name or a placeholder if deleted."""
         if comment.author is None:
             return 'Deleted user'
         return comment.author.fullname

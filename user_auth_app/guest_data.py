@@ -1,7 +1,8 @@
 """Template data for the guest account.
 
 Only plain data lives here. ``reset_guest_data`` turns it into database rows.
-People are referenced by e-mail. The key ``GUEST`` stands for the guest account.
+People are referenced by e-mail.
+The key ``GUEST`` stands for the guest account.
 """
 
 GUEST = 'guest'

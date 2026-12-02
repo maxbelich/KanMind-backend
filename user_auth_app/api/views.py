@@ -1,3 +1,4 @@
+"""API views for registration, login and e-mail check."""
 from rest_framework import status
 from rest_framework.authtoken.models import Token
 from rest_framework.permissions import AllowAny
@@ -7,12 +8,15 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import validate_email
 from django.conf import settings
 
-from .serializers import RegistrationSerializer, LoginSerializer, UserShortSerializer
+from .serializers import (
+    RegistrationSerializer, LoginSerializer, UserShortSerializer,
+)
 from user_auth_app.models import User
 from user_auth_app.guest import reset_guest_data
 
 
 def build_auth_data(user):
+    """Return token and basic user data for the login response."""
     token, _ = Token.objects.get_or_create(user=user)
     return {
         'token': token.key,
@@ -21,7 +25,10 @@ def build_auth_data(user):
         'user_id': user.id,
     }
 
+
 class RegistrationView(APIView):
+    """Register a new user and return the auth data."""
+
     permission_classes = [AllowAny]
     authentication_classes = []
 
@@ -33,6 +40,8 @@ class RegistrationView(APIView):
 
 
 class LoginView(APIView):
+    """Log in and return the auth data, reset the guest data on guest login."""
+
     permission_classes = [AllowAny]
     authentication_classes = []
 
@@ -44,8 +53,12 @@ class LoginView(APIView):
             reset_guest_data()
         return Response(build_auth_data(user), status=status.HTTP_200_OK)
 
+
 class EmailCheckView(APIView):
+    """Check whether a user with the given e-mail exists."""
+
     def get(self, request):
+        """Return short user data, or 400/404 for a bad or unknown e-mail."""
         email = request.query_params.get('email')
         if not email:
             return Response(

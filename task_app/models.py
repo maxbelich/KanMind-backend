@@ -1,8 +1,11 @@
+"""Database models for tasks and comments."""
 from django.conf import settings
 from django.db import models
 
 
 class Task(models.Model):
+    """A task on a board with status, priority and people."""
+
     STATUS_CHOICES = [
         ('to-do', 'To do'),
         ('in-progress', 'In progress'),
@@ -39,10 +42,13 @@ class Task(models.Model):
                                    related_name='created_tasks')
 
     def __str__(self):
+        """Return the task title."""
         return self.title
 
 
 class Comment(models.Model):
+    """A comment written by a user on a task."""
+
     task = models.ForeignKey(Task, on_delete=models.CASCADE,
                              related_name='task_comments')
     author = models.ForeignKey(settings.AUTH_USER_MODEL,
@@ -53,7 +59,10 @@ class Comment(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        """Show the oldest comments first."""
+
         ordering = ['created_at']
 
     def __str__(self):
+        """Return the first 30 characters of the comment."""
         return self.content[:30]

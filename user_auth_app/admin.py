@@ -1,3 +1,4 @@
+"""Admin configuration for the custom user model."""
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
@@ -6,6 +7,8 @@ from .models import User
 
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
+    """Admin for users that log in with their e-mail address."""
+
     model = User
     list_display = ('email', 'fullname', 'is_staff', 'is_active')
     search_fields = ('email', 'fullname')

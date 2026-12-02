@@ -1,3 +1,4 @@
+"""URL routes of the task and comment API."""
 from django.urls import path
 
 from .views import TaskCreateView, TaskDetailView, TaskAssignedToMeView, \
