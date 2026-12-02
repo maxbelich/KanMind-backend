@@ -1,8 +1,8 @@
 """Serializers for registration, login and short user data."""
+from django.contrib.auth import authenticate
 from rest_framework import serializers
 
 from user_auth_app.models import User
-from django.contrib.auth import authenticate
 
 
 class RegistrationSerializer(serializers.ModelSerializer):
