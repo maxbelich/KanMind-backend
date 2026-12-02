@@ -28,6 +28,7 @@ class UserManager(BaseUserManager):
         user.save(using=self._db)
         return user
 
+
 class User(AbstractBaseUser, PermissionsMixin):
     """User identified by a unique e-mail address and a full name."""
 
@@ -39,3 +40,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['fullname']
+
+    def __str__(self):
+        """Return the e-mail address of the user."""
+        return self.email
