@@ -65,7 +65,8 @@ def create_task(board, task_data, users, today):
 def create_board(board_data, users, today):
     """Create one board with its members and tasks."""
     board = Board.objects.create(
-        title=board_data['title'], owner=users[GUEST],
+        title=board_data['title'],
+        owner=users[board_data.get('owner', GUEST)],
     )
     board.members.set([users[email] for email in board_data['members']])
     for task_data in board_data['tasks']:
@@ -83,6 +84,16 @@ def build_user_lookup(guest):
     return users
 
 
+def delete_foreign_demo_boards():
+    """Delete the template boards that another demo user owns."""
+    for board_data in BOARDS:
+        if 'owner' in board_data:
+            Board.objects.filter(
+                owner__email=board_data['owner'],
+                title=board_data['title'],
+            ).delete()
+
+
 def reset_guest_data():
     """Delete the guest's boards and rebuild them from the template."""
     guest = User.objects.get(email=settings.GUEST_EMAIL)
@@ -91,5 +102,6 @@ def reset_guest_data():
 
     with transaction.atomic():
         Board.objects.filter(owner=guest).delete()
+        delete_foreign_demo_boards()
         for board_data in BOARDS:
             create_board(board_data, users, today)

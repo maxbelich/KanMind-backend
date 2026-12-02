@@ -101,4 +101,57 @@ BOARDS = [
             },
         ],
     },
+    {
+        'title': 'Mobile App Launch',
+        'owner': 'anna.schmidt@kanmind.demo',
+        'members': [
+            GUEST,
+            'clara.fischer@kanmind.demo',
+        ],
+        'tasks': [
+            {
+                'title': 'Prepare release notes',
+                'description': 'Summarize the new features for the store.',
+                'status': 'to-do',
+                'priority': 'high',
+                'assignee': GUEST,
+                'reviewer': 'anna.schmidt@kanmind.demo',
+                'due_in_days': 2,
+                'comments': [
+                    {'author': 'anna.schmidt@kanmind.demo',
+                     'content': 'Please keep it short, five bullet points.'},
+                    {'author': GUEST,
+                     'content': 'On it, draft comes tomorrow.'},
+                ],
+            },
+            {
+                'title': 'Test login flow',
+                'description': 'Check sign-up, login and password reset.',
+                'status': 'review',
+                'priority': 'medium',
+                'assignee': GUEST,
+                'reviewer': 'clara.fischer@kanmind.demo',
+                'due_in_days': 4,
+                'comments': [
+                    {'author': GUEST,
+                     'content': 'All flows work, ready for review.'},
+                    {'author': 'clara.fischer@kanmind.demo',
+                     'content': 'Looks good, checking the edge cases.'},
+                ],
+            },
+            {
+                'title': 'Publish store listing',
+                'description': 'Upload screenshots and the app description.',
+                'status': 'done',
+                'priority': 'low',
+                'assignee': GUEST,
+                'reviewer': 'anna.schmidt@kanmind.demo',
+                'due_in_days': 7,
+                'comments': [
+                    {'author': 'anna.schmidt@kanmind.demo',
+                     'content': 'Great job, the listing is live.'},
+                ],
+            },
+        ],
+    },
 ]
