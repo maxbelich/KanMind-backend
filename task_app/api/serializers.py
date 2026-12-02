@@ -52,12 +52,26 @@ class TaskSerializer(CommentsCountMixin, serializers.ModelSerializer):
         for name in ('assignee', 'reviewer'):
             person = attrs.get(name)
             if person is not None and not is_board_member(board, person):
-                attrs[name] = None
+                raise serializers.ValidationError(
+                    {f'{name}_id': 'Must be a member of the board. '
+                    'Ask the Owner to add you.'})
         return attrs
 
 
 class TaskUpdateSerializer(TaskSerializer):
-    board = serializers.PrimaryKeyRelatedField(read_only=True)
+    class Meta(TaskSerializer.Meta):
+        fields = [
+            'id', 'title', 'description', 'status', 'priority',
+            'assignee', 'assignee_id', 'reviewer', 'reviewer_id',
+            'due_date',
+        ]
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        if 'board' in self.initial_data:
+            raise serializers.ValidationError(
+                {'board': 'Changing the board is not allowed.'})
+        return attrs
 
 
 class BoardTaskSerializer(CommentsCountMixin, serializers.ModelSerializer):
