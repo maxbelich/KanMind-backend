@@ -1,14 +1,14 @@
 """API views for tasks and comments."""
 from django.db.models import Q
+from django.shortcuts import get_object_or_404
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
-from django.shortcuts import get_object_or_404
 
-from .serializers import TaskSerializer, TaskUpdateSerializer,\
-      CommentSerializer
 from task_app.models import Task, Comment
-from .permissions import IsTaskMember, IsCommentAuthor,\
-      IsBoardMemberOnCreate
+from .permissions import IsTaskMember, IsCommentAuthor, IsBoardMemberOnCreate
+from .serializers import (
+    TaskSerializer, TaskUpdateSerializer, CommentSerializer,
+)
 
 
 class TaskCreateView(generics.CreateAPIView):

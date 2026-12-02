@@ -1,18 +1,18 @@
 """API views for registration, login and e-mail check."""
+from django.conf import settings
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.validators import validate_email
 from rest_framework import status
 from rest_framework.authtoken.models import Token
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from django.core.exceptions import ValidationError as DjangoValidationError
-from django.core.validators import validate_email
-from django.conf import settings
 
+from user_auth_app.guest import reset_guest_data
+from user_auth_app.models import User
 from .serializers import (
     RegistrationSerializer, LoginSerializer, UserShortSerializer,
 )
-from user_auth_app.models import User
-from user_auth_app.guest import reset_guest_data
 
 
 def build_auth_data(user):
