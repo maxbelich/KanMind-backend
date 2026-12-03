@@ -56,15 +56,28 @@ The API is now available at [http://127.0.0.1:8000/api/](http://127.0.0.1:8000/a
 
 Settings are read from the `.env` file in the project root:
 
-| Variable         | Purpose                            |
-| ---------------- | ---------------------------------- |
-| `SECRET_KEY`     | Django secret key.                 |
-| `GUEST_EMAIL`    | Login e-mail of the guest account. |
-| `GUEST_PASSWORD` | Password of the guest account.     |
+| Variable               | Purpose                                                   |
+| ---------------------- | --------------------------------------------------------- |
+| `SECRET_KEY`           | Django secret key.                                        |
+| `GUEST_EMAIL`          | Login e-mail of the guest account.                        |
+| `GUEST_PASSWORD`       | Password of the guest account.                            |
+| `DEBUG`                | `True` for local development, `False` on a server.        |
+| `ALLOWED_HOSTS`        | Comma-separated hosts Django may serve.                   |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated frontend origins allowed to call the API. |
 
 `GUEST_EMAIL` and `GUEST_PASSWORD` are only needed for `create_guest`. The command fails with a clear message if they are missing.
 
-Allowed frontend origins are configured in `CORS_ALLOWED_ORIGINS` in `core/settings.py`. Add your frontend's address there if it runs on a different origin.
+If `DEBUG` is missing, it defaults to `False`. Add your frontend's address to `CORS_ALLOWED_ORIGINS` if it runs on a different origin (for example `http://localhost:4200`).
+
+### Admin panel
+
+Create a superuser to access the Django admin:
+
+```bash
+python manage.py createsuperuser
+```
+
+You will be asked for an e-mail address, a full name and a password. The e-mail address is the login name. Then start the server and log in at [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/). There you can view and edit users, boards, tasks and comments.
 
 ### Authentication
 
